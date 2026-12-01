@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition, type FormEvent } from "react";
+import { useEffect, useState, useTransition, type FormEvent } from "react";
 import { CalendarClock, LoaderCircle, Plus, Trash2 } from "lucide-react";
 
 import { DashboardPageHeading } from "@/components/my-components/dashboard/shared/dashboard-page-heading";
@@ -13,7 +13,10 @@ import {
 import {
   cancelPaymentScheduleAction,
   createPaymentScheduleAction,
+  getPaymentSchedulesAction,
 } from "@/server-actions/scheduled-payments/actions";
+
+const SCHEDULE_REFRESH_INTERVAL_MS = 5_000;
 
 interface ScheduleDashboardProps {
   agents: Agent[];
@@ -46,12 +49,64 @@ export function ScheduleDashboard({
   const [schedules, setSchedules] = useState(initialSchedules);
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(schedulesError);
+  const [syncError, setSyncError] = useState<string | null>(null);
   const [agentId, setAgentId] = useState(agents[0]?.id ?? "");
   const [recipientAddress, setRecipientAddress] = useState("");
   const [amountUsdc, setAmountUsdc] = useState("");
   const [nextRunAt, setNextRunAt] = useState("");
   const [repeatMode, setRepeatMode] = useState("");
   const [customInterval, setCustomInterval] = useState("");
+
+  useEffect(() => {
+    // Keep due schedule approvals visible without requiring users to reload this route.
+    let active = true;
+    let requestInFlight = false;
+    async function refreshSchedules() {
+      if (
+        !active ||
+        requestInFlight ||
+        isPending ||
+        document.visibilityState === "hidden"
+      ) {
+        return;
+      }
+      requestInFlight = true;
+      try {
+        const result = await getPaymentSchedulesAction();
+        if (!active) return;
+        if (!result.ok) {
+          setSyncError(result.message);
+          return;
+        }
+        setSchedules(result.data);
+        setSyncError(null);
+      } catch (refreshError) {
+        if (active) {
+          setSyncError(
+            refreshError instanceof Error
+              ? refreshError.message
+              : "Could not check for due scheduled payments.",
+          );
+        }
+      } finally {
+        requestInFlight = false;
+      }
+    }
+
+    const intervalId = window.setInterval(
+      () => void refreshSchedules(),
+      SCHEDULE_REFRESH_INTERVAL_MS,
+    );
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") void refreshSchedules();
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      active = false;
+      window.clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [isPending]);
 
   function submitSchedule(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -238,6 +293,11 @@ export function ScheduleDashboard({
 
       <section>
         <h2 className="mb-4 text-sm font-semibold text-white">Your schedules</h2>
+        {syncError && (
+          <p className="mb-4 text-sm text-amber-200" role="status">
+            Live schedule updates are temporarily unavailable: {syncError}
+          </p>
+        )}
         {schedulesError && schedules.length === 0 ? (
           <p className="rounded-xl border border-red-300/15 bg-red-500/[0.06] p-4 text-sm text-red-100/75" role="alert">
             {schedulesError}

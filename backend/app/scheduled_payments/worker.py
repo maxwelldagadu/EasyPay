@@ -5,7 +5,7 @@ from app.database.session import SessionLocal
 from app.scheduled_payments.service import process_due_schedules
 
 logger = logging.getLogger(__name__)
-SCHEDULE_POLL_INTERVAL_SECONDS = 30
+SCHEDULE_POLL_INTERVAL_SECONDS = 5
 
 
 async def run_schedule_worker() -> None:

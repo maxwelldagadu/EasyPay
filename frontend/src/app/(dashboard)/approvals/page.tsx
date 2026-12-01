@@ -15,6 +15,7 @@ import {
   loadApprovalDashboardAction,
   rejectPaymentAction,
 } from "@/server-actions/approvals/actions";
+import { getScheduledApprovalNotificationsAction } from "@/server-actions/scheduled-payments/actions";
 import { useApprovalStore } from "@/stores/approvals/approval-store";
 import { WagmiProviderWrapper } from "@/components/wagmi-provider";
 import {
@@ -34,6 +35,7 @@ const USDC_TRANSFER_ABI = [
     outputs: [{ name: "", type: "bool" }],
   },
 ] as const;
+const SCHEDULED_APPROVAL_REFRESH_INTERVAL_MS = 5_000;
 
 // Keep route-level orchestration concise; UI sections live in dedicated approval components.
 export default function ApprovalsPage() {
@@ -50,6 +52,7 @@ function ApprovalsPageContent() {
   const initialize = useApprovalStore((state) => state.initialize);
   const upsertApproval = useApprovalStore((state) => state.upsertApproval);
   const [error, setError] = useState<string | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isPending, startTransition] = useTransition();
   const [approvingId, setApprovingId] = useState<string | null>(null);
@@ -77,6 +80,77 @@ function ApprovalsPageContent() {
       mounted = false;
     };
   }, [initialize]);
+
+  useEffect(() => {
+    if (isLoading) return;
+    let active = true;
+    let requestInFlight = false;
+    async function refreshDueApprovals() {
+      if (
+        !active ||
+        requestInFlight ||
+        document.visibilityState === "hidden"
+      ) {
+        return;
+      }
+      requestInFlight = true;
+      try {
+        const notificationResult = await getScheduledApprovalNotificationsAction();
+        if (!active) return;
+        if (!notificationResult.ok) {
+          setSyncError(notificationResult.message);
+          return;
+        }
+
+        const hasUnseenApproval = notificationResult.data.notifications.some(
+          (notification) =>
+            !approvals.some(
+              (approval) =>
+                approval.id === notification.approval_id &&
+                approval.status === "pending",
+            ),
+        );
+        if (!hasUnseenApproval) {
+          setSyncError(null);
+          return;
+        }
+
+        // Fetch full approval details only when a new scheduled request exists, avoiding repeated wallet RPC checks.
+        const dashboardResult = await loadApprovalDashboardAction();
+        if (!active) return;
+        if (!dashboardResult.ok) {
+          setSyncError(dashboardResult.message);
+          return;
+        }
+        initialize(dashboardResult.data.approvals, dashboardResult.data.balance);
+        setSyncError(null);
+      } catch (refreshError) {
+        if (active) {
+          setSyncError(
+            refreshError instanceof Error
+              ? refreshError.message
+              : "Could not check for due approval requests.",
+          );
+        }
+      } finally {
+        requestInFlight = false;
+      }
+    }
+
+    const intervalId = window.setInterval(
+      () => void refreshDueApprovals(),
+      SCHEDULED_APPROVAL_REFRESH_INTERVAL_MS,
+    );
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") void refreshDueApprovals();
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      active = false;
+      window.clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [approvals, initialize, isLoading]);
 
   function approve(approvalId: string, pin: string) {
     setError(null);
@@ -171,7 +245,7 @@ function ApprovalsPageContent() {
       ) : (
         <>
           <TestnetBalancePanel balance={balance} />
-          <ApprovalError message={error} />
+          <ApprovalError message={error ?? syncError} />
           <ApprovalList
             approvals={approvals}
             approvingId={approvingId}
