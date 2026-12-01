@@ -169,3 +169,16 @@
   border: 2px solid transparent;
   border-radius: 9999px;
 }
+
+/* Keep the native schedule picker available and hide its empty date segments. */
+.schedule-datetime-input {
+  color-scheme: dark;
+}
+
+.schedule-datetime-input::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+}
+
+.schedule-datetime-input:invalid::-webkit-datetime-edit {
+  color: transparent;
+}

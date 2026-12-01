@@ -143,14 +143,14 @@ export function ScheduleDashboard({
         <label className="text-xs text-white/55">
           Agent
           <select
-            className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#10120f] px-3 text-sm text-white"
+            className="mt-2 h-11 w-full cursor-pointer rounded-xl border border-white/10 bg-[#10120f] px-3 text-sm text-white outline-none transition-colors focus:border-neon-purple focus:ring-2 focus:ring-neon-purple/40"
             disabled={agents.length === 0 || isPending}
             onChange={(event) => setAgentId(event.target.value)}
             required
             value={agentId}
           >
             {agents.map((agent) => (
-              <option key={agent.id} value={agent.id}>{agent.name}</option>
+              <option className="cursor-pointer" key={agent.id} value={agent.id}>{agent.name}</option>
             ))}
           </select>
         </label>
@@ -158,7 +158,7 @@ export function ScheduleDashboard({
           Recipient wallet
           <input
             autoComplete="off"
-            className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#10120f] px-3 font-mono text-xs text-white"
+            className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#10120f] px-3 font-mono text-xs text-white outline-none transition-colors focus:border-neon-purple focus:ring-2 focus:ring-neon-purple/40"
             onChange={(event) => setRecipientAddress(event.target.value)}
             placeholder="0x..."
             required
@@ -168,7 +168,7 @@ export function ScheduleDashboard({
         <label className="text-xs text-white/55">
           Amount (USDC)
           <input
-            className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#10120f] px-3 text-sm text-white"
+            className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#10120f] px-3 text-sm text-white outline-none transition-colors focus:border-neon-purple focus:ring-2 focus:ring-neon-purple/40"
             inputMode="decimal"
             onChange={(event) => setAmountUsdc(event.target.value)}
             placeholder="25.00"
@@ -177,9 +177,10 @@ export function ScheduleDashboard({
           />
         </label>
         <label className="text-xs text-white/55">
-          First payment date and time
+          Select payment date and time
           <input
-            className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#10120f] px-3 text-sm text-white"
+            className="schedule-datetime-input mt-2 h-11 w-full cursor-pointer rounded-xl border border-white/10 bg-[#10120f] 
+            px-3 text-sm text-white outline-none transition-colors focus:border-neon-purple focus:ring-2 focus:ring-neon-purple/40"
             onChange={(event) => setNextRunAt(event.target.value)}
             required
             type="datetime-local"
@@ -189,22 +190,23 @@ export function ScheduleDashboard({
         <label className="text-xs text-white/55">
           Repeat
           <select
-            className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#10120f] px-3 text-sm text-white"
+            className="mt-2 h-11 w-full cursor-pointer rounded-xl border border-white/10 bg-[#10120f] px-3 text-sm
+             text-white outline-none transition-colors focus:border-neon-purple focus:ring-2 focus:ring-neon-purple/40"
             onChange={(event) => setRepeatMode(event.target.value)}
             value={repeatMode}
           >
-            <option value="">One time</option>
-            <option value="1">Every day</option>
-            <option value="7">Every 7 days</option>
-            <option value="30">Every 30 days</option>
-            <option value="custom">Custom interval</option>
+            <option className="cursor-pointer" value="">One time</option>
+            <option className="cursor-pointer" value="1">Every day</option>
+            <option className="cursor-pointer" value="7">Every 7 days</option>
+            <option className="cursor-pointer" value="30">Every 30 days</option>
+            <option className="cursor-pointer" value="custom">Custom interval</option>
           </select>
         </label>
         {repeatMode === "custom" && (
           <label className="text-xs text-white/55">
             Repeat interval (days)
             <input
-              className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#10120f] px-3 text-sm text-white"
+              className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#10120f] px-3 text-sm text-white outline-none transition-colors focus:border-neon-purple focus:ring-2 focus:ring-neon-purple/40"
               max={365}
               min={1}
               onChange={(event) => setCustomInterval(event.target.value)}
@@ -224,7 +226,7 @@ export function ScheduleDashboard({
         {error && <p className="text-sm text-red-200 md:col-span-2" role="alert">{error}</p>}
         <div className="md:col-span-2">
           <button
-            className="inline-flex h-11 items-center gap-2 rounded-xl bg-neon-purple px-4 text-sm font-semibold text-white disabled:opacity-50"
+            className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-neon-purple px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
             disabled={agents.length === 0 || isPending}
             type="submit"
           >
@@ -264,7 +266,7 @@ export function ScheduleDashboard({
                       <p className="mt-2 text-xs text-amber-200" role="status">{schedule.last_error}</p>
                     )}
                     {schedule.last_approval_id && (
-                      <Link className="mt-2 inline-block text-xs text-neon-magenta" href="/approvals">
+                      <Link className="mt-2 inline-block cursor-pointer text-xs text-neon-magenta" href="/approvals">
                         Review scheduled approval
                       </Link>
                     )}
@@ -272,7 +274,7 @@ export function ScheduleDashboard({
                   {schedule.is_active && (
                     <button
                       aria-label={`Cancel ${schedule.agent_name} payment schedule`}
-                      className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-xs text-white/60 hover:border-red-300/30 hover:text-red-200 disabled:opacity-50"
+                      className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-white/10 px-3 text-xs text-white/60 hover:border-red-300/30 hover:text-red-200 disabled:cursor-not-allowed disabled:opacity-50"
                       disabled={isPending}
                       onClick={() => cancelSchedule(schedule.id)}
                       type="button"
