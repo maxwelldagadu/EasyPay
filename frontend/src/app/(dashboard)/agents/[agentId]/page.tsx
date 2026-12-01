@@ -8,6 +8,8 @@ import { AgentPinForm } from "@/components/my-components/dashboard/agents/agent-
 import { AgentStatusControls } from "@/components/my-components/dashboard/agents/agent-status-controls";
 import { DashboardPageHeading } from "@/components/my-components/dashboard/shared/dashboard-page-heading";
 import { getAgentForDashboard } from "@/features/agents/services/agent-queries";
+import { TransactionRow } from "@/components/my-components/dashboard/transactions/transaction-row";
+import { getTransactionsAction } from "@/server-actions/transactions/actions";
 
 // This protected page waits for request-time auth and owner-scoped agent configuration.
 export const instant = false;
@@ -32,6 +34,7 @@ export default async function AgentDetailPage({
   }
 
   const agent = result.data;
+  const transactionsResult = await getTransactionsAction(agent.id);
   const createdAt = new Date(agent.created_at).toLocaleDateString(undefined, {
     year: "numeric",
     month: "long",
@@ -96,9 +99,35 @@ export default async function AgentDetailPage({
               <h2 className="mt-1 text-lg font-semibold text-white">Agent transactions</h2>
             </div>
           </div>
-          <p className="mt-4 text-sm leading-6 text-white/45">
-            No transactions are recorded yet. When payment execution is available, this agent’s history will appear here and remain preserved if the agent is deleted.
-          </p>
+          {!transactionsResult.ok ? (
+            <p className="mt-4 text-sm leading-6 text-red-200" role="alert">
+              Could not load this agent’s transactions: {transactionsResult.message}
+            </p>
+          ) : transactionsResult.data.length === 0 ? (
+            <p className="mt-4 text-sm leading-6 text-white/45">
+              No transactions have been recorded for this agent yet.
+            </p>
+          ) : (
+            <div className="mt-5 overflow-x-auto rounded-2xl border border-white/[0.08]">
+              <table className="w-full text-left">
+                <thead>
+                  <tr className="border-b border-white/10 bg-[#10120f]/50">
+                    <th className="px-5 py-4 text-xs font-semibold text-white/45">Agent</th>
+                    <th className="px-5 py-4 text-xs font-semibold text-white/45">Amount</th>
+                    <th className="px-5 py-4 text-xs font-semibold text-white/45">Recipient</th>
+                    <th className="px-5 py-4 text-xs font-semibold text-white/45">Status</th>
+                    <th className="px-5 py-4 text-xs font-semibold text-white/45">Date</th>
+                    <th className="px-5 py-4 text-xs font-semibold text-white/45">Tx Hash</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/10">
+                  {transactionsResult.data.map((transaction) => (
+                    <TransactionRow key={transaction.id} tx={transaction} />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
         <section className="rounded-2xl border border-red-300/10 bg-[#17121f] p-5 sm:p-7">
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-red-200/75">Agent controls</p>

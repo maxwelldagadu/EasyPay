@@ -17,9 +17,19 @@ export type TransactionActionResult =
   | { ok: true; data: Transaction[] }
   | { ok: false; message: string };
 
-export async function getTransactionsAction(): Promise<TransactionActionResult> {
+export async function getTransactionsAction(agentId?: string): Promise<TransactionActionResult> {
+  let agentFilter = "";
+  if (agentId !== undefined) {
+    const parsedAgentId = z.string().min(1).max(100).safeParse(agentId);
+    if (!parsedAgentId.success) {
+      return { ok: false, message: "Invalid agent transaction filter." };
+    }
+    // Let the authenticated backend apply its owner-scoped agent filter before returning history.
+    agentFilter = `?agent_id=${encodeURIComponent(parsedAgentId.data)}`;
+  }
+
   try {
-    const response = await requestAgentApi("/payments");
+    const response = await requestAgentApi(`/payments${agentFilter}`);
     if (!response.ok) {
       return { ok: false, message: await getAgentApiError(response) };
     }
