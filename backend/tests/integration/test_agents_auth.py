@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from main import app
@@ -61,3 +62,22 @@ def test_phase6_analytics_and_scheduled_payment_routes_are_mounted():
     assert "/api/v1/schedules" in paths
     assert "/api/v1/schedules/notifications" in paths
     assert "/api/v1/schedules/{schedule_id}" in paths
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/api/v1/payments",
+        "/api/v1/financial/balance",
+        "/api/v1/financial/approvals",
+        "/api/v1/analytics/summary",
+        "/api/v1/schedules",
+    ],
+)
+def test_financial_routes_reject_unauthenticated_requests(path):
+    # Financial and transaction data must never be readable without a Better Auth session.
+    with TestClient(app) as client:
+        response = client.get(path)
+
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Authentication required"
