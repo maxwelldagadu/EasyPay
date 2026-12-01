@@ -11,7 +11,6 @@ interface ApprovalStore {
   approvals: PaymentApproval[];
   balance: TestnetBalance | null;
   initialize: (approvals: PaymentApproval[], balance: TestnetBalance) => void;
-  setBalance: (balance: TestnetBalance) => void;
   upsertApproval: (approval: PaymentApproval) => void;
   removePendingApproval: (approvalId: string) => void;
   clear: () => void;
@@ -21,7 +20,6 @@ export const useApprovalStore = create<ApprovalStore>((set) => ({
   approvals: [],
   balance: null,
   initialize: (approvals, balance) => set({ approvals, balance }),
-  setBalance: (balance) => set({ balance }),
   upsertApproval: (approval) =>
     set((state) => ({
       approvals: [

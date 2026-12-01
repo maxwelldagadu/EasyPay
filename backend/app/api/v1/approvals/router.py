@@ -9,10 +9,9 @@ from app.approvals.service import (
     approve_payment,
     create_payment_approval,
     get_confirmed_spending,
-    get_testnet_balance,
+    get_live_testnet_balance,
     list_payment_approvals,
     reject_payment,
-    update_testnet_balance,
 )
 from app.authentication.dependencies import CurrentSession
 from app.database.session import get_db
@@ -23,7 +22,6 @@ from app.schemas.approvals import (
     PaymentApprovalDecision,
     PaymentApprovalRead,
     TestnetBalanceRead,
-    TestnetBalanceUpdate,
 )
 
 router = APIRouter(prefix="/financial", tags=["financial controls"])
@@ -66,21 +64,9 @@ async def read_testnet_balance(
     current_session: CurrentSession,
     database: DatabaseSession,
 ) -> TestnetBalanceRead:
-    # Return only the authenticated user's testnet USDC balance.
+    # Return only the authenticated user's live Sepolia USDC balance.
     return TestnetBalanceRead.model_validate(
-        await get_testnet_balance(database, current_session.user.id)
-    )
-
-
-@router.put("/balance", response_model=TestnetBalanceRead)
-async def set_testnet_balance(
-    request: TestnetBalanceUpdate,
-    current_session: CurrentSession,
-    database: DatabaseSession,
-) -> TestnetBalanceRead:
-    # Explicit test balance configuration is isolated until verified wallet synchronization arrives in Phase 5.
-    return TestnetBalanceRead.model_validate(
-        await update_testnet_balance(database, current_session.user.id, request.balance_usdc)
+        await get_live_testnet_balance(database, current_session.user.id)
     )
 
 
@@ -103,7 +89,7 @@ async def create_approval_request(
     database: DatabaseSession,
 ) -> PaymentApprovalRead:
     approval = await create_payment_approval(database, current_session.user.id, request)
-    balance = await get_testnet_balance(database, current_session.user.id)
+    balance = await get_live_testnet_balance(database, current_session.user.id)
     agent = await database.get(Agent, approval.agent_id)
     return await _read_model(
         database,
@@ -127,7 +113,7 @@ async def approve_approval_request(
         approval_id,
         request.approval_pin.get_secret_value(),
     )
-    balance = await get_testnet_balance(database, current_session.user.id)
+    balance = await get_live_testnet_balance(database, current_session.user.id)
     agent = await database.get(Agent, approval.agent_id)
     return await _read_model(
         database,
@@ -145,7 +131,7 @@ async def reject_approval_request(
     database: DatabaseSession,
 ) -> PaymentApprovalRead:
     approval = await reject_payment(database, current_session.user.id, approval_id)
-    balance = await get_testnet_balance(database, current_session.user.id)
+    balance = await get_live_testnet_balance(database, current_session.user.id)
     agent = await database.get(Agent, approval.agent_id)
     return await _read_model(
         database,

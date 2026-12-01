@@ -12,12 +12,6 @@ class TestnetBalanceRead(BaseModel):
     updated_at: datetime
 
 
-class TestnetBalanceUpdate(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    balance_usdc: Decimal = Field(ge=0, max_digits=20, decimal_places=6)
-
-
 class PaymentApprovalCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

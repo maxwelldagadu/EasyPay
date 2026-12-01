@@ -5,23 +5,47 @@ from types import SimpleNamespace
 import pytest
 from fastapi import HTTPException
 
-from app.approvals.service import _validate_approval_controls
+from app.approvals.service import _validate_approval_controls, get_live_testnet_balance
 
 
 class SpendingSession:
     # Return controlled totals while retaining generated SQL for status-filter assertions.
-    def __init__(self, *, spending: Decimal = Decimal("0"), transaction_count: int = 0):
+    def __init__(
+        self,
+        *,
+        spending: Decimal = Decimal("0"),
+        transaction_count: int = 0,
+        wallet_address: str | None = "0x" + "1" * 40,
+        balance_usdc: Decimal = Decimal("1000"),
+    ):
         self.spending = spending
         self.transaction_count = transaction_count
+        self.wallet_address = wallet_address
+        self.balance_usdc = balance_usdc
         self.queries: list[str] = []
 
     async def get(self, _model, _owner_id):
-        return SimpleNamespace(balance_usdc=Decimal("1000"))
+        return SimpleNamespace(
+            wallet_address=self.wallet_address,
+            balance_usdc=self.balance_usdc,
+        )
 
     async def scalar(self, statement):
         query = str(statement.compile(compile_kwargs={"literal_binds": True}))
         self.queries.append(query)
         return self.transaction_count if "count(" in query.lower() else self.spending
+
+    async def commit(self):
+        pass
+
+    async def refresh(self, _record):
+        pass
+
+
+class FakeBlockchain:
+    # Return the chain-derived balance needed to exercise financial-control checks.
+    async def get_usdc_balance(self, _wallet_address):
+        return Decimal("1000")
 
 
 def _agent(**overrides):
@@ -48,6 +72,7 @@ def test_only_confirmed_transactions_are_used_for_spending_limits():
             _agent(),
             "user-1",
             Decimal("40"),
+            FakeBlockchain(),
         )
     )
 
@@ -68,6 +93,7 @@ def test_transaction_count_limit_counts_confirmed_transactions_only():
                 _agent(max_transaction_count=2),
                 "user-1",
                 Decimal("40"),
+                FakeBlockchain(),
             )
         )
 
@@ -76,3 +102,15 @@ def test_transaction_count_limit_counts_confirmed_transactions_only():
     assert "count(transactions.id)" in count_query.lower()
     assert "transactions.status = 'confirmed'" in count_query
     assert "transactions.confirmed_at IS NOT NULL" in count_query
+
+
+def test_missing_wallet_discards_any_old_manual_balance():
+    # A cached value from the removed manual editor must never count as available funds.
+    session = SpendingSession(
+        wallet_address=None,
+        balance_usdc=Decimal("500"),
+    )
+
+    balance = asyncio.run(get_live_testnet_balance(session, "user-1"))
+
+    assert balance.balance_usdc == Decimal("0")

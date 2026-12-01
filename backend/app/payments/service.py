@@ -12,6 +12,7 @@ from app.blockchain.service import BlockchainService
 from app.core.config import settings
 from app.models.agent import Agent
 from app.models.payment_approval import PaymentApproval
+from app.models.testnet_balance import TestnetBalance
 from app.models.transaction import Transaction
 from app.schemas.transactions import TransactionBase, TransactionRead
 
@@ -101,8 +102,24 @@ class PaymentsService:
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Agent not found",
             )
+        if not self._blockchain.is_valid_address(wallet_address):
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Invalid sender wallet address",
+            )
+        linked_wallet = await self._session.get(TestnetBalance, owner_id)
+        if (
+            linked_wallet is None
+            or not linked_wallet.wallet_address
+            or self._blockchain.to_checksum_address(linked_wallet.wallet_address)
+            != self._blockchain.to_checksum_address(wallet_address)
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Connect and save this Sepolia wallet on the Wallet page before executing payments.",
+            )
         await _validate_approval_controls(
-            self._session, agent, owner_id, approval.amount_usdc
+            self._session, agent, owner_id, approval.amount_usdc, self._blockchain
         )
 
         existing = await self._existing_transaction_by_idempotency(idempotency_key)
@@ -119,12 +136,6 @@ class PaymentsService:
                     detail="Agent not found",
                 )
             return _transaction_read(existing, existing_agent.name)
-
-        if not self._blockchain.is_valid_address(wallet_address):
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail="Invalid recipient wallet address",
-            )
 
         tx = Transaction(
             id=str(uuid.uuid4()),

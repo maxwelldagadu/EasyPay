@@ -14,7 +14,6 @@ import {
   approvePaymentAction,
   loadApprovalDashboardAction,
   rejectPaymentAction,
-  setTestnetBalanceAction,
 } from "@/server-actions/approvals/actions";
 import { useApprovalStore } from "@/stores/approvals/approval-store";
 import { WagmiProviderWrapper } from "@/components/wagmi-provider";
@@ -49,7 +48,6 @@ function ApprovalsPageContent() {
   const approvals = useApprovalStore((state) => state.approvals);
   const balance = useApprovalStore((state) => state.balance);
   const initialize = useApprovalStore((state) => state.initialize);
-  const setBalance = useApprovalStore((state) => state.setBalance);
   const upsertApproval = useApprovalStore((state) => state.upsertApproval);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -79,15 +77,6 @@ function ApprovalsPageContent() {
       mounted = false;
     };
   }, [initialize]);
-
-  function saveBalance(value: string) {
-    setError(null);
-    startTransition(async () => {
-      const result = await setTestnetBalanceAction(value);
-      if (result.ok) setBalance(result.data);
-      else setError(result.message);
-    });
-  }
 
   function approve(approvalId: string, pin: string) {
     setError(null);
@@ -137,8 +126,17 @@ function ApprovalsPageContent() {
             transactionId: prepared.data.id,
             txHash,
           });
-          if (!confirmed.ok) setError(confirmed.message);
-          else setError(null);
+          if (!confirmed.ok) {
+            setError(confirmed.message);
+            return;
+          }
+          const refreshed = await loadApprovalDashboardAction();
+          if (!refreshed.ok) {
+            setError(refreshed.message);
+            return;
+          }
+          initialize(refreshed.data.approvals, refreshed.data.balance);
+          setError(null);
         } catch (walletError) {
           setError(
             walletError instanceof Error
@@ -172,12 +170,7 @@ function ApprovalsPageContent() {
         <ApprovalPageSkeleton />
       ) : (
         <>
-          <TestnetBalancePanel
-            balance={balance}
-            isPending={isPending}
-            key={balance?.updated_at ?? "loaded"}
-            onSave={saveBalance}
-          />
+          <TestnetBalancePanel balance={balance} />
           <ApprovalError message={error} />
           <ApprovalList
             approvals={approvals}

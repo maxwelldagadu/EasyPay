@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.pin_security import verify_pin
 from app.agents.repository import get_owned_agent
+from app.blockchain.service import BlockchainService
 from app.core.config import settings
 from app.models.agent import Agent
 from app.models.payment_approval import PaymentApproval
@@ -34,14 +35,24 @@ async def get_testnet_balance(session: AsyncSession, owner_id: str) -> TestnetBa
     return balance
 
 
-async def update_testnet_balance(
+async def get_live_testnet_balance(
     session: AsyncSession,
     owner_id: str,
-    balance_usdc: Decimal,
+    blockchain: BlockchainService | None = None,
 ) -> TestnetBalance:
-    # This is the explicit testnet balance source until a verified wallet sync is implemented in Phase 5.
+    # Read the saved wallet's actual USDC balance; never trust a user-entered balance as funds.
     balance = await get_testnet_balance(session, owner_id)
-    balance.balance_usdc = balance_usdc
+    if not balance.wallet_address:
+        balance.balance_usdc = Decimal("0")
+    else:
+        try:
+            chain = blockchain or BlockchainService()
+            balance.balance_usdc = await chain.get_usdc_balance(balance.wallet_address)
+        except Exception as exc:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail=f"USDC testnet balance is unavailable: {exc}",
+            ) from exc
     await session.commit()
     await session.refresh(balance)
     return balance
@@ -88,8 +99,14 @@ async def _validate_approval_controls(
     agent: Agent,
     owner_id: str,
     amount: Decimal,
+    blockchain: BlockchainService | None = None,
 ) -> None:
-    balance = await get_testnet_balance(session, owner_id)
+    balance = await get_live_testnet_balance(session, owner_id, blockchain)
+    if not balance.wallet_address:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Connect and save your Sepolia wallet on the Wallet page before requesting payments.",
+        )
     if amount > balance.balance_usdc:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -167,6 +184,8 @@ async def create_payment_approval(
 
 
 async def list_payment_approvals(session: AsyncSession, owner_id: str) -> list[tuple[PaymentApproval, Agent, TestnetBalance]]:
+    # Refresh the cached value from Sepolia before exposing available funds in approval cards.
+    await get_live_testnet_balance(session, owner_id)
     now = _utc_now()
     pending = (
         await session.scalars(

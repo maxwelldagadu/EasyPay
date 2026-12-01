@@ -58,25 +58,6 @@ export async function loadApprovalDashboardAction(): Promise<
   }
 }
 
-export async function setTestnetBalanceAction(
-  balanceUsdc: unknown,
-): Promise<ApprovalActionResult<TestnetBalance>> {
-  const balance = z.coerce.number().finite().nonnegative().max(1_000_000_000).safeParse(balanceUsdc);
-  if (!balance.success) return { ok: false, message: "Enter a valid non-negative USDC test balance." };
-  try {
-    const response = await requestAgentApi("/financial/balance", {
-      method: "PUT",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ balance_usdc: balance.data.toFixed(6) }),
-    });
-    const result = await parseResult(response, testnetBalanceSchema);
-    if (result.ok) revalidatePath("/approvals");
-    return result;
-  } catch (error) {
-    return apiFailure(error);
-  }
-}
-
 export async function createPaymentApprovalAction(input: {
   agentId: string;
   amountUsdc: string;
