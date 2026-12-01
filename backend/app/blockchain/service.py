@@ -3,6 +3,7 @@ from decimal import Decimal
 from typing import Any
 
 from web3 import AsyncWeb3, Web3
+from web3.exceptions import TransactionNotFound
 from web3.contract import AsyncContract
 from web3.middleware import ExtraDataToPOAMiddleware
 from web3.providers import AsyncHTTPProvider
@@ -135,7 +136,7 @@ class BlockchainService:
         try:
             receipt = await self._w3.eth.get_transaction_receipt(tx_hash)
             return dict(receipt) if receipt else None
-        except Exception:
+        except TransactionNotFound:
             return None
 
     async def get_transaction(self, tx_hash: str) -> dict[str, Any] | None:

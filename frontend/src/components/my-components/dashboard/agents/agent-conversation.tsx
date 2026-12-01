@@ -51,6 +51,7 @@ function displayConfigurationValue(value: unknown): string {
   return String(value);
 }
 
+// This component displays a payment proposal card with relevant information and actions.
 function PaymentProposalCard({
   agentId,
   proposal,

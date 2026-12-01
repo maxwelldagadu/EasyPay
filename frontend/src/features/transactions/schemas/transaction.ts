@@ -3,6 +3,7 @@ import { z } from "zod";
 export const transactionSchema = z.object({
   id: z.string(),
   agent_id: z.string(),
+  agent_name: z.string(),
   recipient_address: z.string(),
   amount_usdc: z.union([z.string(), z.number()]).transform(String),
   asset: z.string(),

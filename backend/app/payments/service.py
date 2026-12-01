@@ -13,10 +13,17 @@ from app.core.config import settings
 from app.models.agent import Agent
 from app.models.payment_approval import PaymentApproval
 from app.models.transaction import Transaction
+from app.schemas.transactions import TransactionBase, TransactionRead
 
 logger = logging.getLogger(__name__)
 
 IDEMPOTENCY_TTL = timedelta(hours=24)
+
+
+def _transaction_read(transaction: Transaction, agent_name: str) -> TransactionRead:
+    # Include the stable display name while keeping transaction fields validated from the ORM row.
+    transaction_data = TransactionBase.model_validate(transaction).model_dump()
+    return TransactionRead(**transaction_data, agent_name=agent_name)
 
 
 class PaymentExecutionError(Exception):
@@ -100,13 +107,18 @@ class PaymentsService:
 
         existing = await self._existing_transaction_by_idempotency(idempotency_key)
         if existing is not None:
-            from app.schemas.transactions import TransactionRead
             if existing.user_id != owner_id:
                 raise HTTPException(
                     status_code=status.HTTP_409_CONFLICT,
                     detail="Idempotency key is already associated with another transaction",
                 )
-            return TransactionRead.model_validate(existing)
+            existing_agent = await self._session.get(Agent, existing.agent_id)
+            if existing_agent is None or existing_agent.user_id != owner_id:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="Agent not found",
+                )
+            return _transaction_read(existing, existing_agent.name)
 
         if not self._blockchain.is_valid_address(wallet_address):
             raise HTTPException(
@@ -183,8 +195,7 @@ class PaymentsService:
                 "gas_used": tx.gas_used,
             },
         )
-        from app.schemas.transactions import TransactionRead
-        return TransactionRead.model_validate(tx)
+        return _transaction_read(tx, agent.name)
 
     async def confirm_transaction(
         self, owner_id: str, tx_id: str, tx_hash: str
@@ -215,7 +226,10 @@ class PaymentsService:
                 detail="Invalid Ethereum transaction hash",
             ) from exc
 
+        # Persist the wallet hash before querying the RPC so later polls can resume after an RPC error.
         tx.tx_hash = tx_hash
+        tx.status = "submitted"
+        await self._session.commit()
         receipt = await self._blockchain.get_transaction_receipt(tx_hash)
         if receipt is not None:
             successful = receipt.get("status") == 1 or receipt.get("status") is True
@@ -250,17 +264,28 @@ class PaymentsService:
             subject_id=tx.id,
             details={"tx_hash": tx_hash, "status": tx.status},
         )
-        from app.schemas.transactions import TransactionRead
-        return TransactionRead.model_validate(tx)
+        agent = await self._session.get(Agent, tx.agent_id)
+        if agent is None or agent.user_id != owner_id:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Agent not found",
+            )
+        return _transaction_read(tx, agent.name)
 
     async def list_transactions(
         self, owner_id: str, agent_id: str | None = None
     ):
         # Return owner-scoped transaction history, optionally filtered by agent.
-        statement = select(Transaction).where(Transaction.user_id == owner_id)
+        statement = (
+            select(Transaction, Agent.name)
+            .join(Agent, Agent.id == Transaction.agent_id)
+            .where(Transaction.user_id == owner_id, Agent.user_id == owner_id)
+        )
         if agent_id:
             statement = statement.where(Transaction.agent_id == agent_id)
         statement = statement.order_by(Transaction.created_at.desc())
         result = await self._session.execute(statement)
-        from app.schemas.transactions import TransactionRead
-        return [TransactionRead.model_validate(row) for row in result.scalars().all()]
+        return [
+            _transaction_read(transaction, agent_name)
+            for transaction, agent_name in result.all()
+        ]

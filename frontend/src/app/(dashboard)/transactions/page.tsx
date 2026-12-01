@@ -1,57 +1,76 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { List, RefreshCw } from "lucide-react";
 
 import { DashboardPageHeading } from "@/components/my-components/dashboard/shared/dashboard-page-heading";
 import { PageSkeleton } from "@/components/my-components/dashboard/transactions/page-skeleton";
 import { TransactionRow } from "@/components/my-components/dashboard/transactions/transaction-row";
 import type { Transaction } from "@/features/transactions/schemas/transaction";
-import { getTransactionsAction } from "@/server-actions/transactions/actions";
+import {
+  confirmPaymentAction,
+  getTransactionsAction,
+} from "@/server-actions/transactions/actions";
 
 export default function TransactionsPage() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let mounted = true;
-    async function load() {
-      try {
-        const result = await getTransactionsAction();
-        if (!result.ok) {
-          setError(result.message);
-          return;
-        }
-        if (mounted) setTransactions(result.data);
-      } catch (err) {
-        if (mounted) {
-          setError(err instanceof Error ? err.message : "Could not load transactions.");
-        }
-      } finally {
-        if (mounted) setIsLoading(false);
-      }
-    }
-    load();
-    return () => { mounted = false; };
-  }, []);
-
-  async function refresh() {
-    setIsLoading(true);
+  const refresh = useCallback(async (showLoader = true) => {
+    if (showLoader) setIsLoading(true);
     try {
       const result = await getTransactionsAction();
       if (!result.ok) {
         setError(result.message);
         return;
       }
-      setTransactions(result.data);
-      setError(null);
+      let confirmationError: string | null = null;
+      const currentTransactions = await Promise.all(
+        result.data.map(async (transaction) => {
+          if (
+            !transaction.tx_hash ||
+            !["pending", "submitted"].includes(transaction.status)
+          ) {
+            return transaction;
+          }
+          const confirmation = await confirmPaymentAction({
+            transactionId: transaction.id,
+            txHash: transaction.tx_hash,
+          });
+          if (!confirmation.ok) {
+            confirmationError ??= confirmation.message;
+            return transaction;
+          }
+          return confirmation.data;
+        }),
+      );
+      setTransactions(currentTransactions);
+      setError(confirmationError);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not refresh transactions.");
     } finally {
-      setIsLoading(false);
+      if (showLoader) setIsLoading(false);
     }
-  }
+  }, []);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  useEffect(() => {
+    if (
+      !transactions.some(
+        (transaction) =>
+          transaction.tx_hash &&
+          ["pending", "submitted"].includes(transaction.status),
+      )
+    ) {
+      return;
+    }
+    const timer = window.setTimeout(() => void refresh(false), 5000);
+    return () => window.clearTimeout(timer);
+  }, [refresh, transactions]);
 
   return (
     <div className="mx-auto max-w-[1320px]">

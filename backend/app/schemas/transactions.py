@@ -37,7 +37,7 @@ class TransactionCreate(BaseModel):
 
 
 class TransactionRead(TransactionBase):
-    pass
+    agent_name: str
 
 
 class TransactionList(BaseModel):

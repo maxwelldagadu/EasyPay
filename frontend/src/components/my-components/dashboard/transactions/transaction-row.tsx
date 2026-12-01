@@ -7,6 +7,7 @@ interface TransactionRowProps {
   tx: {
     id: string;
     agent_id: string;
+    agent_name: string;
     recipient_address: string;
     amount_usdc: string;
     asset: string;
@@ -36,6 +37,13 @@ export function TransactionRow({ tx }: TransactionRowProps) {
 
   const statusColor = statusColors[tx.status] ?? "text-white/45";
   const statusIcon = statusIcons[tx.status] ?? <Clock className="size-4 text-white/45" />;
+  const statusLabels: Record<string, string> = {
+    pending: "Awaiting wallet",
+    submitted: "Confirming",
+    confirmed: "Confirmed",
+    failed: "Failed",
+    rejected: "Rejected",
+  };
   const shortHash = tx.tx_hash
     ? `${tx.tx_hash.slice(0, 6)}…${tx.tx_hash.slice(-4)}`
     : "—";
@@ -44,7 +52,7 @@ export function TransactionRow({ tx }: TransactionRowProps) {
   return (
     <tr className="group hover:bg-white/[0.02]">
       <td className="px-6 py-4">
-        <span className="text-sm text-white">Agent {tx.agent_id.slice(-6)}</span>
+        <span className="text-sm text-white">{tx.agent_name}</span>
       </td>
       <td className="px-6 py-4">
         <span className="text-sm font-semibold text-white">{tx.amount_usdc} USDC</span>
@@ -55,7 +63,7 @@ export function TransactionRow({ tx }: TransactionRowProps) {
       <td className="px-6 py-4">
         <span className={`inline-flex items-center gap-1.5 text-xs ${statusColor}`}>
           {statusIcon}
-          {tx.status}
+          {statusLabels[tx.status] ?? tx.status}
         </span>
       </td>
       <td className="px-6 py-4">
