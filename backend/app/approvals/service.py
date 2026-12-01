@@ -12,6 +12,7 @@ from app.core.config import settings
 from app.models.agent import Agent
 from app.models.payment_approval import PaymentApproval
 from app.models.testnet_balance import TestnetBalance
+from app.models.transaction import Transaction
 from app.schemas.approvals import PaymentApprovalCreate
 
 APPROVAL_LIFETIME = timedelta(minutes=15)
@@ -46,21 +47,40 @@ async def update_testnet_balance(
     return balance
 
 
-async def _approved_spending(
+async def get_confirmed_spending(
     session: AsyncSession,
     owner_id: str,
     agent_id: str,
-    since: datetime,
+    since: datetime | None = None,
 ) -> Decimal:
+    # Treat only successful on-chain records as spent, using confirmation time for period limits.
+    statement = select(func.coalesce(func.sum(Transaction.amount_usdc), Decimal("0"))).where(
+        Transaction.user_id == owner_id,
+        Transaction.agent_id == agent_id,
+        Transaction.status == "confirmed",
+        Transaction.confirmed_at.is_not(None),
+    )
+    if since is not None:
+        statement = statement.where(Transaction.confirmed_at >= since)
+    total = await session.scalar(statement)
+    return Decimal(str(total or 0))
+
+
+async def _confirmed_transaction_count(
+    session: AsyncSession,
+    owner_id: str,
+    agent_id: str,
+) -> int:
+    # Failed, pending, and merely approved attempts do not consume the successful-transaction cap.
     total = await session.scalar(
-        select(func.coalesce(func.sum(PaymentApproval.amount_usdc), Decimal("0"))).where(
-            PaymentApproval.user_id == owner_id,
-            PaymentApproval.agent_id == agent_id,
-            PaymentApproval.status == "approved",
-            PaymentApproval.approved_at >= since,
+        select(func.count(Transaction.id)).where(
+            Transaction.user_id == owner_id,
+            Transaction.agent_id == agent_id,
+            Transaction.status == "confirmed",
+            Transaction.confirmed_at.is_not(None),
         )
     )
-    return Decimal(str(total or 0))
+    return int(total or 0)
 
 
 async def _validate_approval_controls(
@@ -79,10 +99,10 @@ async def _validate_approval_controls(
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="This agent is paused.")
 
     now = _utc_now()
-    spent_total = await _approved_spending(session, owner_id, agent.id, datetime.min.replace(tzinfo=UTC))
-    spent_daily = await _approved_spending(session, owner_id, agent.id, now - timedelta(days=1))
-    spent_weekly = await _approved_spending(session, owner_id, agent.id, now - timedelta(days=7))
-    spent_monthly = await _approved_spending(session, owner_id, agent.id, now - timedelta(days=30))
+    spent_total = await get_confirmed_spending(session, owner_id, agent.id)
+    spent_daily = await get_confirmed_spending(session, owner_id, agent.id, now - timedelta(days=1))
+    spent_weekly = await get_confirmed_spending(session, owner_id, agent.id, now - timedelta(days=7))
+    spent_monthly = await get_confirmed_spending(session, owner_id, agent.id, now - timedelta(days=30))
     limits = (
         ("budget", agent.budget_usdc, spent_total),
         ("maximum transaction", agent.max_transaction_usdc, Decimal("0")),
@@ -98,6 +118,13 @@ async def _validate_approval_controls(
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail=f"This agent has reached or would exceed its configured {label}.",
+            )
+    if agent.max_transaction_count is not None:
+        confirmed_count = await _confirmed_transaction_count(session, owner_id, agent.id)
+        if confirmed_count >= agent.max_transaction_count:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="This agent has reached its configured transaction count limit.",
             )
 
 

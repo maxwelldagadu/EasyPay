@@ -2,12 +2,13 @@ from decimal import Decimal
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.approvals.service import (
     approve_payment,
     create_payment_approval,
+    get_confirmed_spending,
     get_testnet_balance,
     list_payment_approvals,
     reject_payment,
@@ -36,14 +37,8 @@ async def _read_model(
     agent_name: str,
     available_balance: Decimal,
 ) -> PaymentApprovalRead:
-    approved_total = await session.scalar(
-        select(func.coalesce(func.sum(PaymentApproval.amount_usdc), Decimal("0"))).where(
-            PaymentApproval.user_id == owner_id,
-            PaymentApproval.agent_id == approval.agent_id,
-            PaymentApproval.status == "approved",
-        )
-    )
-    total = Decimal(str(approved_total or 0))
+    # Keep displayed remaining budget consistent with enforcement: only confirmed transfers count.
+    total = await get_confirmed_spending(session, owner_id, approval.agent_id)
     agent = await session.get(Agent, approval.agent_id)
     remaining = max(Decimal("0"), (agent.budget_usdc - total) if agent is not None else Decimal("0"))
     return PaymentApprovalRead(
