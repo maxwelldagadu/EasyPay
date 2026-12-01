@@ -3,7 +3,7 @@ import { OverviewSkeleton } from "@/components/my-components/dashboard/overview/
 export default function DashboardLoading() {
   // Preserve the overview layout while the signed-in user's agents are fetched.
   return (
-    <div className="mx-auto max-w-[1320px]">
+    <div className="w-full">
       <OverviewSkeleton />
     </div>
   );

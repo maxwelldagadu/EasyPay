@@ -67,7 +67,7 @@ export function DashboardNotifications() {
       </summary>
       <section
         aria-label="Transaction notifications"
-        className="absolute right-0 top-12 z-50 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-white/10 bg-[#17121f] p-4 shadow-2xl shadow-black/50"
+        className="fixed left-1/2 right-auto top-[calc(76px+0.75rem)] z-50 w-[min(22rem,calc(100vw-2rem))] -translate-x-1/2 rounded-2xl border border-white/10 bg-[#17121f] p-4 shadow-2xl shadow-black/50 lg:absolute lg:left-auto lg:right-0 lg:top-12 lg:translate-x-0"
       >
         <div className="flex items-start justify-between gap-4">
           <div>

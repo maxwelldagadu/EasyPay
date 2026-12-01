@@ -13,11 +13,11 @@ interface DashboardTopbarProps {
 export function DashboardTopbar({ userName }: DashboardTopbarProps) {
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#10120f]/95 backdrop-blur-xl">
-      <div className="mx-auto flex h-[76px] max-w-[1680px] items-center justify-between gap-4 px-4 sm:px-7 lg:px-10">
+      <div className="flex h-[76px] w-full items-center justify-between gap-4 px-4 sm:px-7 lg:px-10 2xl:px-[clamp(2.5rem,2.4vw,4rem)]">
         <Link aria-label="EasyPay dashboard overview" className="flex items-center gap-3" href="/dashboard">
           <Image
             alt="EasyPay"
-            className="h-10 w-auto"
+            className="h-10 w-auto 2xl:h-12"
             height={48}
             priority
             src="/easypay-logo.svg"

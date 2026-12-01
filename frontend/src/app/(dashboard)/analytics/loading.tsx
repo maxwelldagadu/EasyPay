@@ -3,7 +3,7 @@ import { AnalyticsSkeleton } from "@/components/my-components/dashboard/analytic
 export default function AnalyticsLoading() {
   // Use shadcn skeletons while the authenticated summary query is pending.
   return (
-    <div className="mx-auto max-w-[1200px]">
+    <div className="w-full">
       <AnalyticsSkeleton />
     </div>
   );

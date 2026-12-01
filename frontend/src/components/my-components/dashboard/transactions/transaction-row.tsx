@@ -50,29 +50,29 @@ export function TransactionRow({ tx }: TransactionRowProps) {
   const shortAddress = `${tx.recipient_address.slice(0, 6)}…${tx.recipient_address.slice(-4)}`;
 
   return (
-    <tr className="group hover:bg-white/[0.02]">
-      <td className="px-6 py-4">
-        <span className="text-sm text-white">{tx.agent_name}</span>
+    <tr className="group block border-b border-white/[0.07] px-3 py-2 last:border-b-0 hover:bg-white/[0.02] md:table-row md:border-b md:px-0 md:py-0">
+      <td data-label="Agent" className="grid grid-cols-[82px_minmax(0,1fr)] items-center px-2 py-2 before:text-[10px] before:uppercase before:tracking-wide before:text-white/35 before:content-[attr(data-label)] md:table-cell md:px-6 md:py-4 md:before:hidden">
+        <span className="min-w-0 truncate text-xs text-white md:text-sm">{tx.agent_name}</span>
       </td>
-      <td className="px-6 py-4">
-        <span className="text-sm font-semibold text-white">{tx.amount_usdc} USDC</span>
+      <td data-label="Amount" className="grid grid-cols-[82px_minmax(0,1fr)] items-center px-2 py-2 before:text-[10px] before:uppercase before:tracking-wide before:text-white/35 before:content-[attr(data-label)] md:table-cell md:px-6 md:py-4 md:before:hidden">
+        <span className="text-xs font-semibold text-white md:text-sm">{tx.amount_usdc} USDC</span>
       </td>
-      <td className="px-6 py-4">
-        <span className="text-sm text-white/70 font-mono">{shortAddress}</span>
+      <td data-label="Recipient" className="grid grid-cols-[82px_minmax(0,1fr)] items-center px-2 py-2 before:text-[10px] before:uppercase before:tracking-wide before:text-white/35 before:content-[attr(data-label)] md:table-cell md:px-6 md:py-4 md:before:hidden">
+        <span className="truncate text-[11px] text-white/70 font-mono md:text-sm">{shortAddress}</span>
       </td>
-      <td className="px-6 py-4">
-        <span className={`inline-flex items-center gap-1.5 text-xs ${statusColor}`}>
+      <td data-label="Status" className="grid grid-cols-[82px_minmax(0,1fr)] items-center px-2 py-2 before:text-[10px] before:uppercase before:tracking-wide before:text-white/35 before:content-[attr(data-label)] md:table-cell md:px-6 md:py-4 md:before:hidden">
+        <span className={`inline-flex items-center gap-1 text-[11px] md:gap-1.5 md:text-xs ${statusColor}`}>
           {statusIcon}
           {statusLabels[tx.status] ?? tx.status}
         </span>
       </td>
-      <td className="px-6 py-4">
-        <span className="text-sm text-white/45">
+      <td data-label="Date" className="grid grid-cols-[82px_minmax(0,1fr)] items-center px-2 py-2 before:text-[10px] before:uppercase before:tracking-wide before:text-white/35 before:content-[attr(data-label)] md:table-cell md:px-6 md:py-4 md:before:hidden">
+        <span className="text-[11px] text-white/45 md:text-sm">
           {new Date(tx.created_at).toLocaleDateString()}
         </span>
       </td>
-      <td className="px-6 py-4">
-        <span className="text-xs text-white/45 font-mono">{shortHash}</span>
+      <td data-label="Tx hash" className="grid grid-cols-[82px_minmax(0,1fr)] items-center px-2 py-2 before:text-[10px] before:uppercase before:tracking-wide before:text-white/35 before:content-[attr(data-label)] md:table-cell md:px-6 md:py-4 md:before:hidden">
+        <span className="truncate text-[11px] text-white/45 font-mono md:text-xs">{shortHash}</span>
       </td>
     </tr>
   );

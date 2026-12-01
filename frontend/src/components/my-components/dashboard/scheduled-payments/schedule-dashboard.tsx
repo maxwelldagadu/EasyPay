@@ -178,7 +178,7 @@ export function ScheduleDashboard({
   }
 
   return (
-    <div className="mx-auto max-w-[1100px]">
+    <div className="w-full">
       <DashboardPageHeading
         description="Plan future USDC payments. Every due occurrence becomes an approval request and still requires the agent's PIN."
         eyebrow="Planning"

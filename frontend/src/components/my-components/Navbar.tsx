@@ -8,7 +8,7 @@ export default function Navbar() {
       <Link aria-label="EasyPay home" className="flex items-center gap-3" href="/">
         <Image
           alt="EasyPay"
-          className="h-10 w-auto"
+          className="h-10 w-auto 2xl:h-12"
           height={48}
           priority
           src="/easypay-logo.svg"

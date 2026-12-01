@@ -14,7 +14,7 @@ export function DashboardSidebar() {
   }
 
   return (
-    <aside className="sticky top-[76px] hidden h-[calc(100vh-76px)] w-64 shrink-0 border-r border-white/[0.07] px-4 py-7 lg:block">
+    <aside className="sticky top-[76px] hidden h-[calc(100vh-76px)] w-64 shrink-0 border-r border-white/[0.07] px-4 py-7 2xl:w-72 2xl:px-5 lg:block">
       <p className="px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-white/35">
         Workspace
       </p>
@@ -22,7 +22,7 @@ export function DashboardSidebar() {
         {dashboardNavigation.map(({ href, label, icon: Icon }) => (
           <Link
             aria-current={isActive(href) ? "page" : undefined}
-            className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
+            className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors 2xl:gap-3.5 2xl:px-3.5 ${
               isActive(href)
                 ? "bg-neon-purple/15 font-semibold text-white ring-1 ring-neon-purple/25"
                 : "text-white/55 hover:bg-white/[0.045] hover:text-white/90"
@@ -32,7 +32,7 @@ export function DashboardSidebar() {
           >
             <Icon
               aria-hidden="true"
-              className={`size-[18px] ${
+              className={`size-[clamp(18px,0.9vw,22px)] ${
                 isActive(href) ? "text-neon-magenta" : "text-white/40 group-hover:text-white/75"
               }`}
             />

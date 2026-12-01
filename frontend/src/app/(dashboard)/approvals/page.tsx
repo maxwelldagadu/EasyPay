@@ -234,7 +234,7 @@ function ApprovalsPageContent() {
   }
 
   return (
-    <div className="mx-auto max-w-[1100px]">
+    <div className="w-full">
       <DashboardPageHeading
         description="Review proposed transactions and authorize each payment explicitly."
         eyebrow="Financial controls"

@@ -58,7 +58,7 @@ export function AnalyticsDashboard({
   );
 
   return (
-    <div className="mx-auto max-w-[1200px]">
+    <div className="w-full">
       <DashboardPageHeading
         description="Explore confirmed USDC spending and ask questions answered from your transaction records."
         eyebrow="Insights"

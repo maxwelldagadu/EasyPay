@@ -19,7 +19,7 @@ export function DashboardOverview({ agents }: { agents: Agent[] }) {
   const pausedCount = agents.length - activeCount;
 
   return (
-    <div className="mx-auto max-w-[1320px]">
+    <div className="w-full">
       <DashboardPageHeading
         action={
           <Link

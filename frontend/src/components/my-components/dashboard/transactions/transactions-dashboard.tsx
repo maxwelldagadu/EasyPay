@@ -78,7 +78,7 @@ export function TransactionsDashboard({
   }, [refresh, transactions]);
 
   return (
-    <div className="mx-auto max-w-[1320px]">
+    <div className="w-full">
       <DashboardPageHeading
         action={
           <button
@@ -118,9 +118,9 @@ export function TransactionsDashboard({
           </p>
         </section>
       ) : (
-        <div className="overflow-hidden rounded-3xl border border-white/[0.08] bg-[#17121f]">
-          <table className="w-full text-left">
-            <thead>
+        <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#17121f] md:rounded-3xl">
+          <table className="block w-full text-left md:table">
+            <thead className="hidden md:table-header-group">
               <tr className="border-b border-white/10 bg-[#10120f]/50">
                 <th className="px-6 py-4 text-xs font-semibold text-white/45">Agent</th>
                 <th className="px-6 py-4 text-xs font-semibold text-white/45">Amount</th>
@@ -130,7 +130,7 @@ export function TransactionsDashboard({
                 <th className="px-6 py-4 text-xs font-semibold text-white/45">Tx Hash</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/10">
+            <tbody className="block divide-y divide-white/10 md:table-row-group">
               {transactions.map((transaction) => (
                 <TransactionRow key={transaction.id} tx={transaction} />
               ))}

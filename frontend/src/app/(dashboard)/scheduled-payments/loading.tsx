@@ -3,7 +3,7 @@ import { ScheduleSkeleton } from "@/components/my-components/dashboard/scheduled
 export default function ScheduledPaymentsLoading() {
   // Keep the dashboard route in its loading state until protected schedule data is ready.
   return (
-    <div className="mx-auto max-w-[1100px]">
+    <div className="w-full">
       <ScheduleSkeleton />
     </div>
   );

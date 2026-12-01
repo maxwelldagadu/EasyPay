@@ -17,13 +17,13 @@ export default function Footer() {
         aria-hidden="true"
         className="pointer-events-none absolute -bottom-36 -right-24 size-80 rounded-full bg-neon-magenta/[0.06] blur-[110px]"
       />
-      <div className="relative mx-auto max-w-7xl">
+      <div className="relative w-full">
         <div className="flex flex-col gap-8 border-b border-white/[0.08] pb-8 sm:flex-row sm:items-center sm:justify-between sm:pb-10">
           <div className="flex items-center gap-3">
             <div className="flex items-center">
               <Image
                 alt="EasyPay"
-                className="h-10 w-auto"
+                className="h-10 w-auto 2xl:h-12"
                 height={48}
                 src="/easypay-logo.svg"
                 width={220}

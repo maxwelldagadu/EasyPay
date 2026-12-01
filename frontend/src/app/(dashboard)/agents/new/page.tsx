@@ -10,7 +10,7 @@ export const instant = false;
 // Give agent creation its own route so policy setup remains focused and easy to revisit.
 export default function NewAgentPage() {
   return (
-    <div className="mx-auto max-w-[1000px]">
+    <div className="w-full">
       <Link
         className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-white/45 transition-colors hover:text-neon-magenta"
         href="/agents"

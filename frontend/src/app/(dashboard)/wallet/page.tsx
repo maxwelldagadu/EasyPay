@@ -60,7 +60,7 @@ function WalletPageContent() {
   }, [address]);
 
   return (
-    <div className="mx-auto max-w-[1100px]">
+    <div className="w-full">
       <DashboardPageHeading
         description="Connect any EVM-compatible wallet to view your USDC testnet balance and transaction history."
         eyebrow="Testnet wallet"

@@ -13,7 +13,7 @@ export default async function AgentsPage() {
   const result = await getAgentsForDashboard();
 
   return (
-    <div className="mx-auto max-w-[1320px]">
+    <div className="w-full">
       <DashboardPageHeading
         action={
           <Link

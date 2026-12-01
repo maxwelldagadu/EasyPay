@@ -148,6 +148,13 @@
   }
 }
 
+/* Scale rem-based text, spacing, and icons gently on very large displays. */
+@media (min-width: 1920px) {
+  html {
+    font-size: clamp(16px, 0.7vw, 18px);
+  }
+}
+
 .agent-conversation-scroll {
   scrollbar-color: rgb(115 19 255 / 80%) transparent;
   scrollbar-width: thin;

@@ -3,7 +3,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 // Use a consistent skeleton shell while any dashboard route segment is loading.
 export function DashboardSectionSkeleton() {
   return (
-    <div aria-label="Loading dashboard section" className="mx-auto max-w-[1100px] space-y-8" role="status">
+    <div aria-label="Loading dashboard section" className="w-full space-y-8" role="status">
       <header className="space-y-3">
         <Skeleton className="h-3 w-32" />
         <Skeleton className="h-10 w-64 max-w-full" />

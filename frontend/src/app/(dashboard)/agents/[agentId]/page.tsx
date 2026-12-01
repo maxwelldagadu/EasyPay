@@ -26,7 +26,7 @@ export default async function AgentDetailPage({
   }
   if (result.error || !result.data) {
     return (
-      <section className="mx-auto max-w-[1000px] rounded-2xl border border-red-300/15 bg-red-500/[0.06] p-6">
+      <section className="w-full rounded-2xl border border-red-300/15 bg-red-500/[0.06] p-6">
         <h1 className="text-lg font-semibold text-white">Agent details are unavailable</h1>
         <p className="mt-2 text-sm text-red-100/75">{result.error ?? "The agent service returned no data."}</p>
       </section>
@@ -42,7 +42,7 @@ export default async function AgentDetailPage({
   });
 
   return (
-    <div className="mx-auto max-w-[1000px]">
+    <div className="w-full">
       <Link
         className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-white/45 transition-colors hover:text-neon-magenta"
         href="/agents"
@@ -108,9 +108,9 @@ export default async function AgentDetailPage({
               No transactions have been recorded for this agent yet.
             </p>
           ) : (
-            <div className="mt-5 overflow-x-auto rounded-2xl border border-white/[0.08]">
-              <table className="w-full text-left">
-                <thead>
+            <div className="mt-5 overflow-hidden rounded-2xl border border-white/[0.08]">
+              <table className="block w-full text-left md:table">
+                <thead className="hidden md:table-header-group">
                   <tr className="border-b border-white/10 bg-[#10120f]/50">
                     <th className="px-5 py-4 text-xs font-semibold text-white/45">Agent</th>
                     <th className="px-5 py-4 text-xs font-semibold text-white/45">Amount</th>
@@ -120,7 +120,7 @@ export default async function AgentDetailPage({
                     <th className="px-5 py-4 text-xs font-semibold text-white/45">Tx Hash</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/10">
+                <tbody className="block divide-y divide-white/10 md:table-row-group">
                   {transactionsResult.data.map((transaction) => (
                     <TransactionRow key={transaction.id} tx={transaction} />
                   ))}
