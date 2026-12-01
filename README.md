@@ -145,7 +145,7 @@ Use the root `.env.example` as a reference and create:
 - `backend/.env` from `backend/.env.example`.
 - `frontend/.env.local` from `frontend/.env.example`.
 
-Configure the same database URL, Better Auth secret, and Better Auth URL in both applications where required. Keep secrets such as database credentials, OAuth secrets, and the Groq API key out of browser-exposed `NEXT_PUBLIC_` variables. Google OAuth, Groq conversations, RPC access, and WalletConnect require their respective credentials. The local app defaults are `http://localhost:3000` for Next.js and `http://localhost:8000` for FastAPI. The network template defaults to Sepolia (`CHAIN_ID=11155111`); use the correct USDC testnet contract for the configured network.
+Configure the same database URL, Better Auth secret, and Better Auth URL in both applications where required. For the frontend, set `DATABASE_SSL_CA` to the PEM contents of the Supabase database root certificate if production certificate verification needs it; TLS verification remains enabled. Keep secrets such as database credentials, OAuth secrets, and the Groq API key out of browser-exposed `NEXT_PUBLIC_` variables. Google OAuth, Groq conversations, RPC access, and WalletConnect require their respective credentials. The local app defaults are `http://localhost:3000` for Next.js and `http://localhost:8000` for FastAPI. The network template defaults to Sepolia (`CHAIN_ID=11155111`); use the correct USDC testnet contract for the configured network.
 
 ### Backend
 

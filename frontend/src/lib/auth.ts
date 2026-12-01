@@ -12,6 +12,9 @@ if (!process.env.DATABASE_URL) {
   throw new Error("DATABASE_URL is required");
 }
 
+// Trust the configured database CA in production while keeping TLS certificate verification enabled.
+const databaseSslCa = process.env.DATABASE_SSL_CA?.replace(/\\n/g, "\n");
+
 // Better Auth owns identity and sessions, while PostgreSQL remains the shared Supabase data layer.
 export const auth = betterAuth({
   appName: "EasyPay",
@@ -22,7 +25,7 @@ export const auth = betterAuth({
     // Require certificate validation in production and allow local development without TLS.
     ssl:
       process.env.NODE_ENV === "production"
-        ? { rejectUnauthorized: true }
+        ? { ca: databaseSslCa, rejectUnauthorized: true }
         : false,
   }),
   // Keep email/password registration and sign-in available without verification for now.
