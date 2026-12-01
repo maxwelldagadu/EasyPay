@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Wallet, RotateCcw } from "lucide-react";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import { useWalletStore } from "@/stores/wallet/wallet-store";
 import { getWalletBalanceAction } from "@/features/wallet/services/wallet-service";
 import { cn } from "@/lib/utils";
@@ -19,6 +20,7 @@ export function WalletBalance({ address, className }: WalletBalanceProps) {
   const {
     data: balanceUsdc,
     error,
+    isLoading,
     isFetching,
     refetch,
   } = useQuery({
@@ -41,9 +43,13 @@ export function WalletBalance({ address, className }: WalletBalanceProps) {
             <Wallet aria-hidden="true" className="mr-1 size-3.5" />
             Testnet USDC Balance
           </p>
-          <p className="mt-1 text-3xl font-semibold text-white">
-            {balanceUsdc ?? "—"} USDC
-          </p>
+          {isLoading ? (
+            <Skeleton className="mt-2 h-9 w-40" />
+          ) : (
+            <p className="mt-1 text-3xl font-semibold text-white">
+              {balanceUsdc ?? "—"} USDC
+            </p>
+          )}
         </div>
         <button
           type="button"
