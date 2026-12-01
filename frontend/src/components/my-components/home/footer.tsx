@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { Heart, Mail } from "lucide-react";
 // Render the current year directly so the footer has no effect-driven state.
 
@@ -19,11 +20,16 @@ export default function Footer() {
       <div className="relative mx-auto max-w-7xl">
         <div className="flex flex-col gap-8 border-b border-white/[0.08] pb-8 sm:flex-row sm:items-center sm:justify-between sm:pb-10">
           <div className="flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-xl bg-neon-purple text-sm font-black text-white shadow-[0_0_26px_rgba(115,19,255,0.24)]">
-              e
-            </span>
+            <div className="flex items-center">
+              <Image
+                alt="EasyPay"
+                className="h-10 w-auto"
+                height={48}
+                src="/easypay-logo.svg"
+                width={220}
+              />
+            </div>
             <div>
-              <p className="text-sm font-bold tracking-tight text-white">EasyPay</p>
               <p className="mt-1 text-xs text-white/40">
                 AI payments, with you in control.
               </p>

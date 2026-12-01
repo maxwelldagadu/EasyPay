@@ -15,6 +15,11 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "EasyPay",
   description: "AI-powered testnet USDC payment platform for fast and easy transactions.",
+  icons: {
+    icon: "/easypay-icon.svg",
+    shortcut: "/easypay-icon.svg",
+    apple: "/easypay-icon.svg",
+  },
 };
 
 // Apply shared font assets and document metadata to every route.

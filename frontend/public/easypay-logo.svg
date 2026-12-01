@@ -1,0 +1,7 @@
+<svg width="220" height="48" viewBox="0 0 220 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <title>EasyPay</title>
+  <rect width="48" height="48" rx="14" fill="#7313FF"/>
+  <path d="M14 13.5C14 12.6716 14.6716 12 15.5 12H34C35.1046 12 36 12.8954 36 14V18H22V21H33C34.1046 21 35 21.8954 35 23V27H22V30H36V34C36 35.1046 35.1046 36 34 36H15.5C14.6716 36 14 35.3284 14 34.5V13.5Z" fill="#F3F1E8"/>
+  <circle cx="35" cy="14" r="4" fill="#DFFF78"/>
+  <text x="60" y="34" fill="#F3F1E8" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="700" letter-spacing="-1.2">EasyPay</text>
+</svg>

@@ -1,14 +1,19 @@
 import Link from "next/link";
+import Image from "next/image";
 
 // Give visitors clear routes to the product story and account entry points.
 export default function Navbar() {
   return (
     <nav className="absolute z-20 mx-auto flex w-full max-w-full items-center justify-between px-2 py-5 text-[#f3f1e8] sm:px-8 lg:px-12">
       <Link aria-label="EasyPay home" className="flex items-center gap-3" href="/">
-        <span className="grid size-9 place-items-center rounded-full bg-[#dfff78] text-sm font-black text-[#161811]">
-          E
-        </span>
-        <span className="font-google-sans text-xl font-semibold tracking-tight">EasyPay</span>
+        <Image
+          alt="EasyPay"
+          className="h-10 w-auto"
+          height={48}
+          priority
+          src="/easypay-logo.svg"
+          width={220}
+        />
       </Link>
 
       <div className="flex items-center gap-3 capitalize md:text-lg text-nowrap">
