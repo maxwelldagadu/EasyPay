@@ -21,7 +21,8 @@ export default function Navbar() {
           Sign in
         </Link>
         <Link
-          className="inline-flex items-center  gap-2 rounded-full bg-neon-purple px-4 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-[1.03] sm:px-5"
+          className="inline-flex items-center  gap-2 rounded-full bg-neon-purple px-4 py-2.5 text-sm font-semibold text-white 
+            transition-transform hover:scale-[1.03] sm:px-5"
           href="/register"
         >
           Get started

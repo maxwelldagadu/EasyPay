@@ -10,18 +10,18 @@ export default function Hero(){
   const reduceMotion = useReducedMotion();
 
   return(
-    <section className="relative isolate flex h-180 md:h-full w-full overflow-hidden bg-[#10120f] text-[#f3f1e8]">
+    <section className="relative isolate flex min-h-screen w-full overflow-hidden bg-[#10120f] text-[#f3f1e8]">
       <Navbar />
       <video
         aria-hidden="true"
         autoPlay={!reduceMotion}
-        className="absolute inset-0 size-full object-cover"
+        className="absolute inset-x-0 top-0 size-full object-cover object-top"
         loop
         muted
         playsInline
         preload="metadata"
       >
-        <source src="/videos/homepage.mp4" type="video/mp4" />
+        <source src="/videos/hero-video.mp4" type="video/mp4" />
       </video>
 
       <div className="relative z-10 mx-auto flex-col md:flex h-full w-full items-center px-2 pb-24 pt-20 sm:px-8 lg:px-12 lg:pb-28">

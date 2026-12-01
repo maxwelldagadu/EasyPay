@@ -19,7 +19,7 @@ export default function Footer() {
       />
       <div className="relative w-full">
         <div className="flex flex-col gap-8 border-b border-white/[0.08] pb-8 sm:flex-row sm:items-center sm:justify-between sm:pb-10">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-15">
             <div className="flex items-center">
               <Image
                 alt="EasyPay"
@@ -30,7 +30,7 @@ export default function Footer() {
               />
             </div>
             <div>
-              <p className="mt-1 text-xs text-white/40">
+              <p className="text-xs text-white/40 text-nowrap">
                 AI payments, with you in control.
               </p>
             </div>
@@ -50,7 +50,7 @@ export default function Footer() {
 
         <div className="flex flex-col gap-4 pt-6 text-xs text-white/40 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            Made with 
+            Built with 
             <Heart aria-label="love" className="mx-1 inline size-3.5 fill-neon-magenta text-neon-magenta" /> 
             for a more thoughtful way to pay.
           </p>
