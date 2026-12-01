@@ -10,7 +10,7 @@ export default function Hero(){
   const reduceMotion = useReducedMotion();
 
   return(
-    <section className="relative isolate flex min-h-screen w-full overflow-hidden bg-[#10120f] text-[#f3f1e8]">
+    <section className="relative isolate flex h-170 md:h-200 lg:min-h-screen w-full overflow-hidden bg-[#10120f] text-[#f3f1e8]">
       <Navbar />
       <video
         aria-hidden="true"
