@@ -4,11 +4,9 @@ import {
   CalendarClock,
   CircleDollarSign,
   ClipboardCheck,
-  Compass,
   LayoutDashboard,
   ListOrdered,
   Settings2,
-  UsersRound,
 } from "lucide-react";
 
 export const dashboardNavigation = [
@@ -19,7 +17,5 @@ export const dashboardNavigation = [
   { href: "/transactions", label: "Transactions", icon: ListOrdered },
   { href: "/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/scheduled-payments", label: "Schedules", icon: CalendarClock },
-  { href: "/agent-requests", label: "Agent requests", icon: UsersRound },
-  { href: "/marketplace", label: "Marketplace", icon: Compass },
   { href: "/settings", label: "Settings", icon: Settings2 },
 ];

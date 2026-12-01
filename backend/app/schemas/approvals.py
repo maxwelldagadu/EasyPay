@@ -41,6 +41,10 @@ class PaymentApprovalRead(BaseModel):
     asset: str
     network: str
     status: str
+    schedule_id: str | None
+    risk_score: int
+    risk_level: str
+    risk_flags: list[str]
     expires_at: datetime
     approved_at: datetime | None
     rejected_at: datetime | None

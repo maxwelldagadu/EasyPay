@@ -7,7 +7,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.approvals.service import _validate_approval_controls
+from app.approvals.service import _validate_approval_controls, _validate_agent_recipient
 from app.blockchain.service import BlockchainService
 from app.core.config import settings
 from app.models.agent import Agent
@@ -101,6 +101,12 @@ class PaymentsService:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Agent not found",
+            )
+        _validate_agent_recipient(agent, approval.recipient_address)
+        if approval.risk_level == "high":
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="This payment was blocked by fraud controls and cannot execute.",
             )
         if not self._blockchain.is_valid_address(wallet_address):
             raise HTTPException(

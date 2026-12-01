@@ -50,3 +50,14 @@ def test_phase4_financial_routes_are_mounted_under_v1():
     assert "/api/v1/financial/approvals" in paths
     assert "/api/v1/financial/approvals/{approval_id}/approve" in paths
     assert "/api/v1/financial/approvals/{approval_id}/reject" in paths
+
+
+def test_phase6_analytics_and_scheduled_payment_routes_are_mounted():
+    # Keep analytics and scheduled approvals reachable only through their versioned API contracts.
+    paths = app.openapi()["paths"]
+
+    assert "/api/v1/analytics/summary" in paths
+    assert "/api/v1/analytics/query" in paths
+    assert "/api/v1/schedules" in paths
+    assert "/api/v1/schedules/notifications" in paths
+    assert "/api/v1/schedules/{schedule_id}" in paths

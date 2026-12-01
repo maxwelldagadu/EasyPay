@@ -1,4 +1,5 @@
-from contextlib import asynccontextmanager
+import asyncio
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -7,13 +8,20 @@ from app.api.user_authentication.router import api_router
 from app.api.v1.router import api_v1_router
 from app.core.config import settings
 from app.database.session import dispose_database
+from app.scheduled_payments.worker import run_schedule_worker
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Release pooled database connections when the API process shuts down.
-    yield
-    await dispose_database()
+    # Keep recurring due-date checks alive with the API and stop them cleanly before pool disposal.
+    schedule_task = asyncio.create_task(run_schedule_worker())
+    try:
+        yield
+    finally:
+        schedule_task.cancel()
+        with suppress(asyncio.CancelledError):
+            await schedule_task
+        await dispose_database()
 
 
 # Configure the API once with its environment-specific metadata and resource lifecycle.

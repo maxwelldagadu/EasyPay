@@ -1,23 +1,22 @@
-import { DashboardPageHeading } from "@/components/my-components/dashboard/shared/dashboard-page-heading";
-import { FeaturePreview } from "@/components/my-components/dashboard/shared/feature-preview";
+import { ScheduleDashboard } from "@/components/my-components/dashboard/scheduled-payments/schedule-dashboard";
+import { getAgentsForDashboard } from "@/features/agents/services/agent-queries";
+import { getPaymentSchedulesAction } from "@/server-actions/scheduled-payments/actions";
 
-// Schedule routes require the authenticated dashboard shell and are allowed to block on that session.
+// Load owner-scoped agents on the server before offering them as schedule targets.
 export const instant = false;
 
-// Expose a dedicated schedule route without offering automatic execution before approvals exist.
-export default function ScheduledPaymentsPage() {
+export default async function ScheduledPaymentsPage() {
+  const [agents, schedules] = await Promise.all([
+    getAgentsForDashboard(),
+    getPaymentSchedulesAction(),
+  ]);
+
   return (
-    <div className="mx-auto max-w-[1100px]">
-      <DashboardPageHeading
-        description="Review future and recurring payment requests before their due dates."
-        eyebrow="Planning"
-        title="Scheduled payments"
-      />
-      <FeaturePreview
-        description="Schedules will create an approval request when payment is due. Each occurrence will require a fresh agent PIN and backend spending-limit checks; schedules will never authorize themselves."
-        phase="Phase 6"
-        title="Recurring payments, with approval every time"
-      />
-    </div>
+    <ScheduleDashboard
+      agents={agents.data ?? []}
+      agentsError={agents.error}
+      initialSchedules={schedules.ok ? schedules.data : []}
+      schedulesError={schedules.ok ? null : schedules.message}
+    />
   );
 }

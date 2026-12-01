@@ -37,7 +37,9 @@ export async function requestAgentApi(
     const featurePrefix =
       path.startsWith("/financial") ||
       path.startsWith("/wallet") ||
-      path.startsWith("/payments")
+      path.startsWith("/payments") ||
+      path.startsWith("/analytics") ||
+      path.startsWith("/schedules")
       ? "/api/v1"
       : "/api/v1/agents";
     return await fetch(`${apiUrl.replace(/\/$/, "")}${featurePrefix}${path}`, {

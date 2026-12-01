@@ -56,7 +56,32 @@ export function ApprovalCard({
         </div>
       </dl>
 
+      {approval.schedule_id && (
+        <p className="mt-4 text-xs text-neon-magenta">
+          Scheduled payment due — this occurrence still needs your PIN approval.
+        </p>
+      )}
+
+      {approval.risk_level !== "low" && (
+        <section
+          aria-label="Transaction risk assessment"
+          className="mt-4 rounded-xl border border-amber-300/15 bg-amber-400/[0.06] p-3"
+        >
+          <p className="text-xs font-semibold capitalize text-amber-200">
+            {approval.risk_level} risk · {approval.risk_score}/100
+          </p>
+          <ul className="mt-2 list-inside list-disc space-y-1 text-xs text-amber-100/70">
+            {approval.risk_flags.map((flag) => <li key={flag}>{flag}</li>)}
+          </ul>
+        </section>
+      )}
+
       {isAwaitingApproval && (
+        approval.risk_level === "high" ? (
+          <p className="mt-4 border-t border-white/[0.07] pt-4 text-sm text-red-200">
+            This payment is blocked by fraud controls and cannot be approved.
+          </p>
+        ) : (
         <div className="mt-5 flex flex-col gap-3 border-t border-white/[0.07] pt-4 sm:flex-row sm:items-end">
           <label className="grow text-xs text-white/45">
             Agent approval PIN
@@ -93,6 +118,7 @@ export function ApprovalCard({
             Reject
           </button>
         </div>
+        )
       )}
     </article>
   );

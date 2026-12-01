@@ -10,6 +10,7 @@ from app.agents.pin_security import verify_pin
 from app.agents.repository import get_owned_agent
 from app.blockchain.service import BlockchainService
 from app.core.config import settings
+from app.fraud_detection.service import PaymentRiskAssessment, assess_payment_risk
 from app.models.agent import Agent
 from app.models.payment_approval import PaymentApproval
 from app.models.testnet_balance import TestnetBalance
@@ -112,6 +113,16 @@ async def _validate_approval_controls(
             status_code=status.HTTP_409_CONFLICT,
             detail="Insufficient USDC balance.",
         )
+    await _validate_agent_spending_limits(session, agent, owner_id, amount)
+
+
+async def _validate_agent_spending_limits(
+    session: AsyncSession,
+    agent: Agent,
+    owner_id: str,
+    amount: Decimal,
+) -> None:
+    # Reuse the same deterministic limit checks for immediate and scheduled payment requests.
     if not agent.is_active:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="This agent is paused.")
 
@@ -145,6 +156,36 @@ async def _validate_approval_controls(
             )
 
 
+def _validate_agent_recipient(agent: Agent, recipient: str) -> None:
+    # Recheck allowlists at approval and execution so stale requests cannot outlive changed permissions.
+    normalized_recipient = recipient.lower()
+    approved = {address.lower() for address in agent.approved_recipients}
+    restricted = {address.lower() for address in agent.restricted_recipients}
+    if normalized_recipient in restricted:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="This recipient is restricted.")
+    if approved and normalized_recipient not in approved:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="This recipient is not approved.")
+
+
+async def _payment_risk_assessment(
+    session: AsyncSession,
+    owner_id: str,
+    agent: Agent,
+    recipient: str,
+    amount: Decimal,
+) -> PaymentRiskAssessment:
+    # Keep fraud rules independent from conversational parsing and bind them to server-side agent policy.
+    return await assess_payment_risk(
+        session,
+        owner_id=owner_id,
+        agent_id=agent.id,
+        recipient_address=recipient,
+        amount_usdc=amount,
+        max_transaction_usdc=agent.max_transaction_usdc,
+        approved_recipients=agent.approved_recipients,
+    )
+
+
 async def create_payment_approval(
     session: AsyncSession,
     owner_id: str,
@@ -155,14 +196,15 @@ async def create_payment_approval(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Agent not found")
 
     recipient = request.recipient_address.lower()
-    approved = {address.lower() for address in agent.approved_recipients}
-    restricted = {address.lower() for address in agent.restricted_recipients}
-    if recipient in restricted:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="This recipient is restricted.")
-    if approved and recipient not in approved:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="This recipient is not approved.")
+    _validate_agent_recipient(agent, recipient)
 
     await _validate_approval_controls(session, agent, owner_id, request.amount_usdc)
+    risk = await _payment_risk_assessment(session, owner_id, agent, recipient, request.amount_usdc)
+    if risk.level == "high":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Payment blocked by fraud controls: {' '.join(risk.flags)}",
+        )
     now = _utc_now()
     approval = PaymentApproval(
         id=str(uuid4()),
@@ -176,6 +218,9 @@ async def create_payment_approval(
         status="pending",
         expires_at=now + APPROVAL_LIFETIME,
         pin_failed_attempts=0,
+        risk_score=risk.score,
+        risk_level=risk.level,
+        risk_flags=risk.flags,
     )
     session.add(approval)
     await session.commit()
@@ -237,6 +282,12 @@ async def approve_payment(
     agent = await get_owned_agent(session, owner_id, approval.agent_id, for_update=True)
     if agent is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Agent not found")
+    _validate_agent_recipient(agent, approval.recipient_address)
+    if approval.risk_level == "high":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This payment was blocked by fraud controls and cannot be approved.",
+        )
     await _validate_approval_controls(session, agent, owner_id, approval.amount_usdc)
 
     now = _utc_now()

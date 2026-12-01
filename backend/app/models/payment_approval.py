@@ -6,6 +6,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    JSON,
     Numeric,
     String,
     Text,
@@ -23,6 +24,14 @@ class PaymentApproval(Base, TimestampMixin):
             "status IN ('pending', 'approved', 'rejected', 'expired')",
             name="approval_status_valid",
         ),
+        CheckConstraint(
+            "risk_level IN ('low', 'medium', 'high')",
+            name="approval_risk_level_valid",
+        ),
+        CheckConstraint(
+            "risk_score >= 0 AND risk_score <= 100",
+            name="approval_risk_score_valid",
+        ),
         Index("ix_payment_approvals_owner_status", "user_id", "status"),
         Index("ix_payment_approvals_agent_created", "agent_id", "created_at"),
     )
@@ -32,6 +41,10 @@ class PaymentApproval(Base, TimestampMixin):
     agent_id: Mapped[str] = mapped_column(
         ForeignKey("agents.id", ondelete="RESTRICT"),
         nullable=False,
+    )
+    schedule_id: Mapped[str | None] = mapped_column(
+        ForeignKey("payment_schedules.id", ondelete="SET NULL"),
+        nullable=True,
     )
     original_instruction: Mapped[str] = mapped_column(Text, nullable=False)
     recipient_address: Mapped[str] = mapped_column(String(42), nullable=False)
@@ -44,3 +57,6 @@ class PaymentApproval(Base, TimestampMixin):
     rejected_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     pin_failed_attempts: Mapped[int] = mapped_column(nullable=False, default=0)
     pin_locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    risk_score: Mapped[int] = mapped_column(nullable=False, default=0)
+    risk_level: Mapped[str] = mapped_column(String(10), nullable=False, default="low")
+    risk_flags: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
