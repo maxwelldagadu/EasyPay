@@ -10,7 +10,7 @@ export default function Hero(){
   const reduceMotion = useReducedMotion();
 
   return(
-    <section className="relative isolate flex h-170 md:h-200 lg:min-h-screen w-full overflow-hidden bg-[#10120f] text-[#f3f1e8]">
+    <section className="relative isolate flex h-170 md:h-200 lg:h-screen w-full overflow-hidden bg-[#10120f] text-[#f3f1e8]">
       <Navbar />
       <video
         aria-hidden="true"
@@ -56,7 +56,7 @@ export default function Hero(){
             className="mt-7 max-w-lg text-s leading-7 text-white/50 sm:text-lg sm:leading-8 "
           >
             Create named AI agents that understand payment instructions, follows the limits you set,
-            and wait for your approval before any USDC moves.
+            and wait for your approval before any USDC moves. Uses Ethereum Sepolia testnet. No credit card required.
           </motion.p>
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, y: 16 }}

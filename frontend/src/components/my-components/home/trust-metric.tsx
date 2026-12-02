@@ -16,7 +16,7 @@ gsap.registerPlugin(ScrollTrigger);
 const cardContent = [
   {
     eyebrow: "Agent spending controls",
-    title: "A card-shaped reminder:",
+    title: "You approve every payment:",
     italic: "every agent has limits.",
     description:
       "Give each named agent its own spending boundaries. The backend checks every payment request against those rules before it can reach your approval.",
@@ -372,7 +372,7 @@ function ApprovalCard() {
         <div className="mt-4 flex items-center justify-between">
           <div>
             <p className="text-3xl font-semibold tracking-tight sm:text-4xl">$250.00</p>
-            <p className="mt-1 text-xs text-white/45">USDC · Base Sepolia</p>
+            <p className="mt-1 text-xs text-white/45">USDC · Ethereum Sepolia</p>
           </div>
           <div className="grid size-14 grid-cols-2 gap-1 rounded-2xl border border-white/10 p-2">
             {[0, 1, 2, 3].map((dot) => (
@@ -404,14 +404,14 @@ function WalletCard() {
       <div className="mt-7 border-y border-white/10 py-7 sm:mt-9 sm:py-9">
         <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/45">Available balance</p>
         <p className="mt-2 text-5xl font-medium tracking-[-0.06em] sm:text-6xl">$1,240</p>
-        <p className="mt-3 text-sm text-white/45">USDC · Base Sepolia testnet</p>
+        <p className="mt-3 text-sm text-white/45">USDC · Ethereum Sepolia testnet</p>
       </div>
       <TwoMetrics
         firstLabel="Gas asset"
         firstValue="ETH"
         firstUnit="Gas only"
         secondLabel="Network"
-        secondValue="Base Sepolia"
+        secondValue="Ethereum Sepolia"
       />
     </CardFrame>
   );
