@@ -2,10 +2,21 @@
 
 import Image from "next/image";
 import { Heart, Mail } from "lucide-react";
+import { useSyncExternalStore } from "react";
 
 
+function subscribeToYearChange(onYearChange: () => void) {
+  window.addEventListener("focus", onYearChange);
+  return () => window.removeEventListener("focus", onYearChange);
+}
 
 export default function Footer() {
+  const currentYear = useSyncExternalStore(
+    subscribeToYearChange,
+    () => new Date().getFullYear(),
+    () => null,
+  );
+
   return (
     <footer className="relative overflow-hidden border-t border-white/[0.08] bg-[#10120f] px-5 pb-8 pt-12 text-white sm:px-8 sm:pt-16 lg:px-12">
       <div
@@ -80,7 +91,7 @@ export default function Footer() {
             for a more thoughtful way to pay.
           </p>
           <p>
-            © {new Date().getFullYear()} EasyPay. All rights reserved.
+            © {currentYear ? `${currentYear} ` : ""}EasyPay. All rights reserved.
           </p>
         </div>
       </div>
